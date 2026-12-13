@@ -1,0 +1,50 @@
+{
+  "decision_tree": {
+    "name": "DecisionTreeRegressor",
+    "parameters": {
+      "max_depth": 8,
+      "min_samples_leaf": 5,
+      "random_state": 42
+    },
+    "mae": 21327.67478875039,
+    "mse": 709941549.793081,
+    "rmse": 26644.728367785643,
+    "r2": 0.8269488205953152,
+    "bias": 573.7857766872188,
+    "pearson": 0.9102465287002899,
+    "warnings": []
+  },
+  "random_forest": {
+    "name": "RandomForestRegressor",
+    "parameters": {
+      "n_estimators": 200,
+      "max_depth": 12,
+      "min_samples_leaf": 3,
+      "random_state": 42,
+      "n_jobs": 1
+    },
+    "mae": 17012.369174402284,
+    "mse": 447077034.7115039,
+    "rmse": 21144.196241794198,
+    "r2": 0.8910231297715645,
+    "bias": -146.8097060856178,
+    "pearson": 0.9442060526870153,
+    "warnings": []
+  },
+  "gradient_boosting": {
+    "name": "GradientBoostingRegressor",
+    "parameters": {
+      "n_estimators": 200,
+      "learning_rate": 0.05,
+      "max_depth": 3,
+      "random_state": 42
+    },
+    "mae": 15474.028481130474,
+    "mse": 376206956.63558364,
+    "rmse": 19396.055182319513,
+    "r2": 0.9082980034553412,
+    "bias": 29.301001900482333,
+    "pearson": 0.9531260341358225,
+    "warnings": []
+  }
+}

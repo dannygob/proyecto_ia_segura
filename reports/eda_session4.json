@@ -1,0 +1,62 @@
+{
+  "row_count": 2000,
+  "column_count": 6,
+  "missing_counts": {
+    "house_id": 0,
+    "superficie": 0,
+    "edad": 46,
+    "zona": 0,
+    "habitaciones": 0,
+    "precio": 0
+  },
+  "numeric_summary": {
+    "superficie": {
+      "count": 2000.0,
+      "mean": 112.42045,
+      "std": 39.2262701124,
+      "min": 45.0,
+      "25%": 78.07499999999999,
+      "50%": 114.0,
+      "75%": 146.425,
+      "max": 179.7
+    },
+    "edad": {
+      "count": 1954.0,
+      "mean": 35.27123848515865,
+      "std": 20.44059297247748,
+      "min": 0.0,
+      "25%": 17.0,
+      "50%": 36.0,
+      "75%": 53.0,
+      "max": 70.0
+    },
+    "habitaciones": {
+      "count": 2000.0,
+      "mean": 3.507,
+      "std": 1.7056980104495125,
+      "min": 1.0,
+      "25%": 2.0,
+      "50%": 4.0,
+      "75%": 5.0,
+      "max": 6.0
+    }
+  },
+  "categorical_counts": {
+    "zona": {
+      "este": 421,
+      "norte": 405,
+      "oeste": 399,
+      "centro": 389,
+      "sur": 386
+    }
+  },
+  "correlations_with_price": {
+    "superficie": 0.7333277314150977,
+    "edad": -0.2029427200213296,
+    "habitaciones": 0.4795799095337733
+  },
+  "notes": [
+    "EDA calculada solo para exploracion; no ajusta transformaciones.",
+    "house_id excluido de features."
+  ]
+}

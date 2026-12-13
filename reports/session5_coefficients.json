@@ -1,0 +1,42 @@
+{
+  "linear": {
+    "numeric__superficie": 46569.139771080256,
+    "numeric__edad": -13128.184572176535,
+    "numeric__habitaciones": 30995.847189828408,
+    "categorical__zona_centro": 35023.78225388314,
+    "categorical__zona_este": -1990.838963541049,
+    "categorical__zona_norte": 7594.087985148889,
+    "categorical__zona_oeste": -13606.521661939933,
+    "categorical__zona_sur": -27020.509613551043
+  },
+  "ridge": {
+    "numeric__superficie": 46541.046364954105,
+    "numeric__edad": -13120.575291107474,
+    "numeric__habitaciones": 30976.2040375371,
+    "categorical__zona_centro": 34908.82029999954,
+    "categorical__zona_este": -1983.9375548449161,
+    "categorical__zona_norte": 7575.370946706495,
+    "categorical__zona_oeste": -13566.035098099077,
+    "categorical__zona_sur": -26934.21859374585
+  },
+  "lasso": {
+    "numeric__superficie": 45809.25107483245,
+    "numeric__edad": -12121.097005845506,
+    "numeric__habitaciones": 29965.59841463461,
+    "categorical__zona_centro": 31676.311331000234,
+    "categorical__zona_este": 0.0,
+    "categorical__zona_norte": 4776.090673042081,
+    "categorical__zona_oeste": -6663.32221730744,
+    "categorical__zona_sur": -20026.23570692403
+  },
+  "elasticnet": {
+    "numeric__superficie": 92.79353077655465,
+    "numeric__edad": -25.321660378200527,
+    "numeric__habitaciones": 61.34619398977559,
+    "categorical__zona_centro": 11.439138050024171,
+    "categorical__zona_este": -0.0,
+    "categorical__zona_norte": 4.94453347657736,
+    "categorical__zona_oeste": -5.706784830652033,
+    "categorical__zona_sur": -10.434216229525331
+  }
+}

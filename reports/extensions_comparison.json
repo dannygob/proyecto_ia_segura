@@ -1,0 +1,73 @@
+{
+  "polynomial_ridge": {
+    "name": "Polynomial + Ridge",
+    "parameters": {
+      "degree": 2,
+      "alpha": 10.0
+    },
+    "mae": 14771.901772949677,
+    "mse": 339410930.75613016,
+    "rmse": 18423.108607293456,
+    "r2": 0.9172671864503364,
+    "bias": 10.854892819319176,
+    "pearson": 0.9577729475322949,
+    "warnings": []
+  },
+  "log_target_ridge": {
+    "name": "Log-Target Ridge (log1p)",
+    "parameters": {
+      "alpha": 1.0
+    },
+    "mae": 16950.766680232195,
+    "mse": 470689641.14915925,
+    "rmse": 21695.382945437013,
+    "r2": 0.8852674596124566,
+    "bias": -544.5760374879898,
+    "pearson": 0.9452684034610839,
+    "warnings": []
+  },
+  "spline_ridge": {
+    "name": "SplineTransformer + Ridge",
+    "parameters": {
+      "n_knots": 5,
+      "degree": 3,
+      "alpha": 1.0
+    },
+    "mae": 14694.517664289146,
+    "mse": 338348100.92712164,
+    "rmse": 18394.24097175857,
+    "r2": 0.9175262556025364,
+    "bias": 3.055199738674819,
+    "pearson": 0.9578759552190375,
+    "warnings": []
+  },
+  "huber": {
+    "name": "HuberRegressor",
+    "parameters": {
+      "epsilon": 1.35,
+      "alpha": 0.0001
+    },
+    "mae": 14601.83464168177,
+    "mse": 335477054.4042337,
+    "rmse": 18316.032714652858,
+    "r2": 0.91822608502801,
+    "bias": -35.58210452339605,
+    "pearson": 0.9582413532051712,
+    "warnings": []
+  },
+  "hist_gradient_boosting": {
+    "name": "HistGradientBoostingRegressor",
+    "parameters": {
+      "max_iter": 200,
+      "learning_rate": 0.05,
+      "max_depth": 6
+    },
+    "mae": 16023.132631799388,
+    "mse": 401728972.18211675,
+    "rmse": 20043.17769671558,
+    "r2": 0.902076906954651,
+    "bias": 246.02359151658848,
+    "pearson": 0.9497896810488565,
+    "warnings": []
+  }
+}

@@ -1,0 +1,795 @@
+{% extends "base.html" %}
+{% block content %}
+<div id="app-root" class="workspace" data-bootstrap="{{ bootstrap_json }}" data-ui-copy="{{ ui_copy_json }}">
+
+  <!-- Cabecera compacta: Estado MFA + KPIs resumen -->
+  <section class="workspace-top" aria-labelledby="page-heading">
+    <div class="top-status-row">
+      <div>
+        <h1 id="page-heading">{{ t.title }}</h1>
+        <p id="auth-status"
+           class="status-banner status-info"
+           role="status"
+           aria-live="polite"
+           data-checking="{{ t.checking_session }}"
+           data-valid="{{ t.session_valid }}"
+           data-required="{{ t.login_required }}">{{ t.checking_session }}</p>
+      </div>
+
+      <div class="kpi-strip" aria-label="{{ t.models_summary }}">
+        <div class="kpi-card">
+          <span class="kpi-label">{{ t.catalog }}</span>
+          <strong class="kpi-value">11 + 5</strong>
+          <span class="kpi-sub">{{ t.mandatory_extensions }}</span>
+        </div>
+        {% if best_model %}
+        <div class="kpi-card">
+          <span class="kpi-label">{{ t.best_cv }}</span>
+          <strong class="kpi-value">{{ "%.0f"|format(best_model.rmse) }} €</strong>
+          <span class="kpi-sub">{{ best_model.name }} · R² {{ "%.4f"|format(best_model.r2) }}</span>
+        </div>
+        {% endif %}
+        {% if dummy_model %}
+        <div class="kpi-card">
+          <span class="kpi-label">{{ t.dummy_reference }}</span>
+          <strong class="kpi-value">{{ "%.0f"|format(dummy_model.rmse) }} €</strong>
+          <span class="kpi-sub">R² {{ "%.4f"|format(dummy_model.r2) }}</span>
+        </div>
+        {% endif %}
+        {% if final_test %}
+        <div class="kpi-card">
+          <span class="kpi-label">{{ t.final_test_one }}</span>
+          <strong class="kpi-value">{{ "%.0f"|format(final_test.metrics.rmse) }} €</strong>
+          <span class="kpi-sub">{{ final_test.model }} · {{ final_test.test_rows }} {{ t.row_unit }}</span>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Barra principal de pestañas -->
+    <div class="main-tabs" role="tablist" aria-label="{{ t.main_views }}">
+      <button type="button"
+              id="tab-btn-data"
+              class="main-tab is-active"
+              role="tab"
+              aria-selected="true"
+              aria-controls="panel-data"
+              data-tab="data">
+        <span class="tab-step">1</span>
+        <span>{{ t.tab_data }}</span>
+      </button>
+      <button type="button"
+              id="tab-btn-models"
+              class="main-tab"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panel-models"
+              data-tab="models">
+        <span class="tab-step">2</span>
+        <span>{{ t.how_it_works }}</span>
+      </button>
+      <button type="button"
+              id="tab-btn-train"
+              class="main-tab"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panel-train"
+              data-tab="train">
+        <span class="tab-step">3</span>
+        <span>{{ t.tab_train_jobs }}</span>
+      </button>
+      <button type="button"
+              id="tab-btn-metrics"
+              class="main-tab"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panel-metrics"
+              data-tab="metrics">
+        <span class="tab-step">4</span>
+        <span>{{ t.tab_metrics_diagnostics }}</span>
+      </button>
+      <button type="button"
+              id="tab-btn-predict"
+              class="main-tab"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panel-predict"
+              data-tab="predict">
+        <span class="tab-step">5</span>
+        <span>{{ t.tab_predict }}</span>
+      </button>
+      <button type="button"
+              id="tab-btn-conversions"
+              class="main-tab"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panel-conversions"
+              data-tab="conversions">
+        <span class="tab-step">6</span>
+        <span>{{ t.conversions }}</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- PESTAÑA 1: Datos y EDA -->
+  <section id="panel-data"
+           class="card tab-panel"
+           role="tabpanel"
+           aria-labelledby="tab-btn-data"
+           data-tab-panel="data">
+    <div class="section-header">
+      <div>
+        <h2>{{ t.import_heading }}</h2>
+        <p class="contextual-help">{{ t.import_policy }} (<code>owner_sub</code>)</p>
+      </div>
+    </div>
+
+    <div class="grid-two">
+      <form id="import-form" class="form-panel">
+        <h3>{{ t.upload_csv }}</h3>
+        <div class="form-group">
+          <label for="csv-file">{{ t.csv_file_label }}</label>
+          <input id="csv-file" name="file" type="file" accept=".csv,text/csv" required class="control-input">
+        </div>
+
+        <div class="form-group">
+          <label for="dictionary-file">{{ t.dictionary_file_label }}</label>
+          <input id="dictionary-file" name="dictionary_file" type="file" accept=".json,application/json" class="control-input">
+        </div>
+
+        <div class="grid-three">
+          <div class="form-group">
+            <label for="target">{{ t.target_column }}</label>
+            <input id="target" name="target_column" value="precio" required pattern="[A-Za-z_][A-Za-z0-9_]*" class="control-input">
+          </div>
+          <div class="form-group">
+              <label for="separator">{{ t.separator }}</label>
+            <select id="separator" name="separator" class="control-select">
+                <option value=";" selected>{{ t.semicolon }}</option>
+                <option value=",">{{ t.comma }}</option>
+                <option value="	">{{ t.tab }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+              <label for="decimal">{{ t.decimal_separator }}</label>
+            <select id="decimal" name="decimal" class="control-select">
+                <option value="," selected>{{ t.comma }}</option>
+                <option value=".">{{ t.decimal_separator }} (.)</option>
+            </select>
+          </div>
+        </div>
+
+        <details class="conversion-settings">
+          <summary>{{ t.conversion_import }}</summary>
+          <p class="muted small-text">{{ t.conversion_import_help }}</p>
+          <div class="grid-two-compact">
+            <div class="form-group">
+              <label for="import-target-system">{{ t.use_system }}</label>
+              <select id="import-target-system" class="control-select">
+                <option value="metric">{{ t.metric }}</option>
+                <option value="imperial">{{ t.imperial }}</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="import-target-currency">{{ t.target_currency }}</label>
+              <select id="import-target-currency" class="control-select">
+                <option value="EUR">EUR</option>
+              </select>
+            </div>
+          </div>
+          <div id="import-conversion-columns" class="import-conversion-columns">
+            <p class="muted small-text">{{ t.converter_no_columns }}</p>
+          </div>
+          <p class="muted small-text">{{ t.source_original_preserved }}</p>
+        </details>
+
+        <button type="submit" class="btn btn-primary btn-block">{{ t.import_data }}</button>
+        <output id="import-result" class="form-output" role="status" aria-live="polite"></output>
+      </form>
+
+      <div class="info-panel">
+        <h3>{{ t.eda_summary }}</h3>
+        {% if eda %}
+        <dl class="kv-grid">
+          <div><dt>{{ t.rows }}</dt><dd>{{ eda.row_count }}</dd></div>
+          <div><dt>{{ t.columns }}</dt><dd>{{ eda.column_count }}</dd></div>
+          <div><dt>{{ t.missing_age }}</dt><dd>{{ eda.missing_counts.get('edad', 0) if eda.missing_counts else 0 }}</dd></div>
+          <div><dt>{{ t.excluded_id }}</dt><dd><code>house_id</code></dd></div>
+        </dl>
+        {% if eda.correlations_with_price %}
+        <p class="muted small-text">
+          {{ t.correlation_note }} <code>precio</code>
+          {% for col, corr in eda.correlations_with_price.items() %}
+            <span class="chip">{{ col }}: {{ "%.3f"|format(corr) }}</span>
+          {% endfor %}
+        </p>
+        {% endif %}
+        {% else %}
+        <p class="muted">{{ t.no_eda }} <code>reports/eda_session4.json</code></p>
+        {% endif %}
+
+        <div class="subsection-header">
+          <h4>{{ t.registered_datasets }}</h4>
+          <button id="refresh-datasets-btn" type="button" class="btn btn-secondary btn-xs">{{ t.refresh }}</button>
+        </div>
+        <div id="datasets-empty" class="empty-state">{{ t.empty_datasets }}</div>
+        <div class="table-wrap hidden" id="datasets-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>{{ t.name }}</th>
+                <th class="num">{{ t.rows }}</th>
+                <th>{{ t.objective }}</th>
+                <th>{{ t.action }}</th>
+              </tr>
+            </thead>
+            <tbody id="datasets-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="dataset-preview-container" class="preview-box hidden">
+      <h4>{{ t.dataset_preview }}</h4>
+      <div class="table-wrap">
+        <table class="data-table" id="dataset-preview-table">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- PESTAÑA 2: Funcionamiento de los modelos (11 obligatorios + 5 ampliaciones) -->
+  <section id="panel-models"
+           class="card tab-panel hidden"
+           role="tabpanel"
+           aria-labelledby="tab-btn-models"
+           data-tab-panel="models">
+    <div class="section-header">
+      <div>
+        <h2>{{ t.how_it_works }} · {{ t.models_catalog_heading }}</h2>
+        <p class="contextual-help">{{ t.models_catalog_help }}</p>
+      </div>
+    </div>
+
+    {% set algorithm_groups = [
+      ("linear", t.family_reference_linear, ["Referencia", "Lineales"]),
+      ("trees", t.family_trees, ["Árboles"]),
+      ("scaled", t.family_scaled, ["Sensibles al escalado"]),
+      ("extensions", t.family_extensions, ["Polinómicos / Log / Robustos"])
+    ] %}
+    <div class="models-explorer">
+      <aside class="algo-sidebar" aria-label="{{ t.model_catalog }}">
+        <div class="algo-family-tabs" role="tablist" aria-label="{{ t.family }}">
+          {% for group_id, group_label, group_families in algorithm_groups %}
+          <button type="button"
+                  id="algo-family-tab-{{ group_id }}"
+                  class="algo-family-tab {% if group_id == 'linear' %}is-active{% endif %}"
+                  role="tab"
+                  aria-selected="{{ 'true' if group_id == 'linear' else 'false' }}"
+                  aria-controls="algo-family-panel-{{ group_id }}"
+                  tabindex="{{ '0' if group_id == 'linear' else '-1' }}"
+                  data-algo-family-tab="{{ group_id }}">
+            <span>{{ group_label }}</span>
+            <span class="algo-family-count">{{ algorithms | selectattr("family", "in", group_families) | list | length }}</span>
+          </button>
+          {% endfor %}
+        </div>
+
+        {% for group_id, group_label, group_families in algorithm_groups %}
+        <div id="algo-family-panel-{{ group_id }}"
+             class="algo-family-panel {% if group_id != 'linear' %}hidden{% endif %}"
+             role="tabpanel"
+             aria-labelledby="algo-family-tab-{{ group_id }}"
+             data-algo-family-panel="{{ group_id }}">
+          {% for algo in algorithms if algo.family in group_families %}
+          <button type="button"
+                  class="algo-list-btn {% if algo.id == algorithms[0].id %}is-active{% endif %}"
+                  data-algo-info="{{ algo.id }}"
+                  data-algo-family="{{ group_id }}">
+            <span class="algo-list-name">{{ algo.name }}</span>
+            <span class="badge {% if algo.scope == 'obligatorio' %}badge-neutral{% else %}badge-info{% endif %}">
+              {{ t.mandatory_11 if algo.scope == "obligatorio" else t.extension }}
+            </span>
+          </button>
+          {% endfor %}
+        </div>
+        {% endfor %}
+      </aside>
+
+      <div id="algo-info-panel" class="algo-detail-pane">
+        <div class="algo-detail-head">
+          <div>
+            <div class="algo-meta-line">
+              <span id="algo-info-family" class="badge badge-neutral">{{ algorithms[0].family }}</span>
+              <span id="algo-info-scope" class="badge badge-success">{{ t.mandatory_11 }}</span>
+            </div>
+            <h3 id="algo-info-name">{{ algorithms[0].name }}</h3>
+          </div>
+          <button id="use-algo-in-train-btn" type="button" class="btn btn-primary btn-sm" data-algo-id="{{ algorithms[0].id }}">
+            {{ t.configure_train }} →
+          </button>
+        </div>
+
+        <p id="algo-info-summary">{{ algorithms[0].summary }}</p>
+        <p id="algo-info-scaling" class="callout">{{ algorithms[0].scaling_note }}</p>
+
+        <figure id="algo-image-figure" class="algo-showcase-figure">
+          <img id="algo-info-image"
+               src="{{ algorithms[0].image }}"
+               alt="{{ t.model_diagram_alt.replace('{model}', algorithms[0].name) }}"
+               loading="lazy">
+          <figcaption id="algo-info-caption" class="figure-caption">
+            Infografía conceptual de {{ algorithms[0].name }}. Cambiar de vista no lanza entrenamientos.
+          </figcaption>
+        </figure>
+
+        <div id="algo-formula-card" class="formula-card hidden">
+          <span class="kpi-label">{{ t.pipeline_formula }}</span>
+          <code id="algo-info-formula" class="formula-code">{{ algorithms[0].formula }}</code>
+          <p class="muted small-text">
+            Todas las transformaciones (polinomios, splines, escalado y logaritmo del objetivo) se ajustan exclusivamente sobre los folds de entrenamiento.
+          </p>
+        </div>
+
+        <div class="param-doc-section">
+          <h4>{{ t.hyperparameter_docs }}</h4>
+          <div id="algo-info-params" class="param-doc-list"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PESTAÑA 3: Entrenamiento y Cola RQ -->
+  <section id="panel-train"
+           class="card tab-panel hidden"
+           role="tabpanel"
+           aria-labelledby="tab-btn-train"
+           data-tab-panel="train">
+    <div class="section-header">
+      <div>
+        <h2>{{ t.training_heading }}</h2>
+        <p class="contextual-help">{{ t.training_help }} {{ t.training_quota }}</p>
+      </div>
+    </div>
+
+    <div class="grid-two">
+      <form id="train-form" class="form-panel">
+        <div class="form-group">
+          <label for="dataset-select">{{ t.select_dataset }}</label>
+          <select id="dataset-select" class="control-select">
+            <option value="">{{ t.paste_uuid }}</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="dataset-id">{{ t.dataset_uuid }}</label>
+          <input id="dataset-id" name="dataset_id" required placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" class="control-input mono">
+        </div>
+
+        <div class="form-group">
+          <label for="algorithm">{{ t.regression_algorithm }}</label>
+          <select id="algorithm" name="algorithm" class="control-select">
+            <optgroup label="{{ t.baseline_group }}">
+              <option value="dummy">DummyRegressor (baseline)</option>
+            </optgroup>
+            <optgroup label="{{ t.linear_group }}">
+              <option value="linear">LinearRegression</option>
+              <option value="ridge" selected>Ridge (L2)</option>
+              <option value="lasso">Lasso (L1)</option>
+              <option value="elasticnet">ElasticNet (L1 + L2)</option>
+            </optgroup>
+            <optgroup label="{{ t.tree_group }}">
+              <option value="decision_tree">DecisionTreeRegressor</option>
+              <option value="random_forest">RandomForestRegressor</option>
+              <option value="gradient_boosting">GradientBoostingRegressor</option>
+            </optgroup>
+            <optgroup label="{{ t.scale_group }}">
+              <option value="knn">KNeighborsRegressor</option>
+              <option value="svr">SVR</option>
+              <option value="mlp">MLPRegressor</option>
+            </optgroup>
+            <optgroup label="{{ t.extension_group }}">
+              <option value="polynomial_ridge">{{ t.poly_option }}</option>
+              <option value="log_target_ridge">{{ t.log_option }}</option>
+              <option value="spline_ridge">SplineTransformer + Ridge</option>
+              <option value="huber">{{ t.huber_option }}</option>
+              <option value="hist_gradient_boosting">HistGradientBoostingRegressor</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <fieldset class="param-fieldset">
+          <legend>{{ t.allowed_parameters }}</legend>
+          <div id="algorithm-params" class="param-grid"></div>
+        </fieldset>
+
+        <button type="submit" class="btn btn-primary btn-block">{{ t.train }}</button>
+        <output id="train-result" class="form-output" role="status" aria-live="polite"></output>
+      </form>
+
+      <div id="section-jobs" class="info-panel" aria-labelledby="heading-jobs">
+        <div class="subsection-header">
+          <h3 id="heading-jobs">{{ t.jobs_queue }}</h3>
+          <button id="refresh-jobs-btn" type="button" class="btn btn-secondary btn-xs">{{ t.refresh }}</button>
+        </div>
+        <p class="muted small-text">
+          {{ t.jobs_status_help }} <code>pending</code>, <code>running</code>, <code>completed</code>, <code>failed</code>, <code>cancelled</code>.
+        </p>
+        <div id="jobs-empty" class="empty-state">{{ t.empty_jobs }}</div>
+        <div id="jobs-table-wrap" class="table-wrap hidden">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>{{ t.job }}</th>
+                <th>{{ t.algorithm }}</th>
+                <th>{{ t.state }}</th>
+                <th>{{ t.action }}</th>
+              </tr>
+            </thead>
+            <tbody id="jobs-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PESTAÑA 4: Métricas y Residuos (con sub-pestañas limpias) -->
+  <section id="panel-metrics"
+           class="card tab-panel hidden"
+           role="tabpanel"
+           aria-labelledby="tab-btn-metrics"
+           data-tab-panel="metrics">
+    <div class="section-header">
+      <div>
+        <h2>{{ t.metrics_heading }}</h2>
+        <p class="contextual-help">{{ t.metrics_help }}</p>
+      </div>
+
+      <div class="sub-tabs" role="tablist" aria-label="{{ t.evaluation_views }}">
+        <button type="button" class="sub-tab is-active" role="tab" aria-selected="true" data-subtab="compare">{{ t.comparison }}</button>
+        <button type="button" class="sub-tab" role="tab" aria-selected="false" data-subtab="residuals">{{ t.residuals_qq }}</button>
+        <button type="button" class="sub-tab" role="tab" aria-selected="false" data-subtab="final">{{ t.final_test_tab }}</button>
+      </div>
+    </div>
+
+    <!-- Sub-pestaña 4A: Comparativa -->
+    <div id="subpanel-compare" class="sub-panel" data-subpanel="compare">
+      <div class="toolbar-row">
+        <label for="metrics-source">{{ t.origin }}:</label>
+        <select id="metrics-source" class="control-select control-select-sm">
+          <option value="all" selected>{{ t.all_reference }}</option>
+          <option value="core">{{ t.core_reference }}</option>
+          <option value="owned">{{ t.owned_models }}</option>
+        </select>
+      </div>
+
+      {% set metric_family_labels = {
+        "Referencia": t.family_baseline,
+        "Lineales": t.family_linear,
+        "Árboles": t.family_trees,
+        "Sensibles al escalado": t.family_scaled,
+        "Polinómicos / Log / Robustos": t.family_extensions
+      } %}
+      <div class="grid-two-wide">
+        <div class="table-wrap">
+          <table class="data-table" id="metrics-table">
+            <caption>{{ t.cv_caption }}</caption>
+            <thead>
+              <tr>
+                <th>{{ t.model }}</th>
+                <th>{{ t.family }}</th>
+                <th class="num">{{ t.mae }}</th>
+                <th class="num">{{ t.rmse_eur }}</th>
+                <th class="num">{{ t.r2 }}</th>
+                <th class="num">{{ t.bias }}</th>
+                <th class="num">{{ t.pearson }}</th>
+              </tr>
+            </thead>
+            <tbody id="metrics-table-body">
+              {% for metric in metrics %}
+              <tr data-model-key="{{ metric.id }}">
+                <th scope="row">
+                  {{ metric.name }}
+                  {% if metric.scope == "ampliacion" %}<span class="badge badge-info">{{ t.extension }}</span>{% endif %}
+                </th>
+                <td><span class="badge badge-neutral">{{ metric_family_labels.get(metric.family, metric.family) }}</span></td>
+                <td class="num">{{ "%.2f"|format(metric.mae) if metric.mae is not none else t.not_available }}</td>
+                <td class="num">{{ "%.2f"|format(metric.rmse) if metric.rmse is not none else t.not_available }}</td>
+                <td class="num">{{ "%.5f"|format(metric.r2) if metric.r2 is not none else t.not_available }}</td>
+                <td class="num">{{ "%+.2f"|format(metric.bias) if metric.bias is not none else t.not_available }}</td>
+                <td class="num">{{ "%.5f"|format(metric.pearson) if metric.pearson is not none else t.not_available }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <figure class="chart-card">
+          <div class="chart-header">
+            <h3>{{ t.comparison_chart_title }}</h3>
+            <span class="badge badge-info">{{ t.cv_development }}</span>
+          </div>
+          <canvas id="comparison-chart" class="chart-canvas" width="560" height="390" aria-label="{{ t.comparison_chart_title }}"></canvas>
+          <figcaption class="figure-caption">
+            {{ t.comparison_chart_help }}
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <!-- Sub-pestaña 4B: Residuos -->
+    <div id="subpanel-residuals" class="sub-panel hidden" data-subpanel="residuals">
+      <div class="toolbar-row">
+        <label for="diagnostics-source">{{ t.model_inspected }}:</label>
+        <select id="diagnostics-source" class="control-select control-select-sm">
+          <option value="reference" selected>{{ t.diagnostics_reference }}</option>
+        </select>
+      </div>
+
+      <div class="charts-grid">
+        <figure class="chart-card">
+          <div class="chart-header">
+            <h3>{{ t.observed_vs_predicted }}</h3>
+            <span class="badge badge-neutral">{{ t.eur_cv_development }}</span>
+          </div>
+          <canvas id="chart-obs-pred" class="chart-canvas" width="520" height="260"></canvas>
+          <figcaption class="figure-caption">
+            {{ t.observed_caption }}
+          </figcaption>
+        </figure>
+
+        <figure class="chart-card">
+          <div class="chart-header">
+            <h3>{{ t.residuals_vs_predicted }}</h3>
+            <span class="badge badge-neutral">{{ t.eur_cv_development }}</span>
+          </div>
+          <canvas id="chart-residuals" class="chart-canvas" width="520" height="260"></canvas>
+          <figcaption class="figure-caption">
+            {{ t.residual_caption }}
+          </figcaption>
+        </figure>
+
+        <figure class="chart-card">
+          <div class="chart-header">
+            <h3>{{ t.residual_histogram }}</h3>
+            <span class="badge badge-neutral">{{ t.eur_bins }}</span>
+          </div>
+          <canvas id="chart-histogram" class="chart-canvas" width="520" height="260"></canvas>
+          <figcaption class="figure-caption">
+            {{ t.histogram_caption }}
+          </figcaption>
+        </figure>
+
+        <figure class="chart-card">
+          <div class="chart-header">
+            <h3>{{ t.normal_qq }}</h3>
+            <span class="badge badge-neutral">{{ t.quantiles_compare }}</span>
+          </div>
+          <canvas id="chart-qq" class="chart-canvas" width="520" height="260"></canvas>
+          <figcaption class="figure-caption">
+            {{ t.qq_caption }}
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <!-- Sub-pestaña 4C: Curva de aprendizaje y Test final -->
+    <div id="subpanel-final" class="sub-panel hidden" data-subpanel="final">
+      <div class="grid-two-wide">
+        <figure class="chart-card">
+          <div class="chart-header">
+            <h3>{{ t.learning_curve_session }}</h3>
+            <span class="badge badge-info">{{ t.cv_development }}</span>
+          </div>
+          <canvas id="chart-learning-curve" class="chart-canvas" width="640" height="290"></canvas>
+          <figcaption class="figure-caption">
+            {{ t.learning_caption }}
+          </figcaption>
+        </figure>
+
+        {% if final_test %}
+        <div class="info-panel">
+          <h3>{{ t.final_test_session }}</h3>
+          <p class="muted small-text">{{ t.final_test_explanation }}</p>
+          <dl class="kv-grid">
+            <div><dt>{{ t.model }}</dt><dd>{{ final_test.model }}</dd></div>
+            <div><dt>{{ t.rows }}</dt><dd>{{ final_test.test_rows }}</dd></div>
+            <div><dt>{{ t.access_count }}</dt><dd>{{ final_test.test_access_count }}</dd></div>
+            <div><dt>MAE (EUR)</dt><dd>{{ "%.2f"|format(final_test.metrics.mae) }}</dd></div>
+            <div><dt>RMSE (EUR)</dt><dd>{{ "%.2f"|format(final_test.metrics.rmse) }}</dd></div>
+            <div><dt>R²</dt><dd>{{ "%.5f"|format(final_test.metrics.r2) }}</dd></div>
+            <div><dt>Bias (ŷ−y)</dt><dd>{{ "%+.2f"|format(final_test.metrics.bias) }} €</dd></div>
+            <div><dt>Pearson</dt><dd>{{ "%.5f"|format(final_test.metrics.pearson) }}</dd></div>
+          </dl>
+          <p class="callout small-text">{{ t.final_test_limitations }}</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <!-- PESTAÑA 5: Predicción individual y por lotes -->
+  <section id="panel-predict"
+           class="card tab-panel hidden"
+           role="tabpanel"
+           aria-labelledby="tab-btn-predict"
+           data-tab-panel="predict">
+    <div class="section-header">
+      <div>
+        <h2>{{ t.predict }} · {{ t.registered_models }}</h2>
+        <p class="contextual-help">{{ t.predict_info }} (<code>owner_sub</code>). <code>joblib</code></p>
+      </div>
+    </div>
+
+    <div class="model-picker-bar">
+      <div class="form-group">
+        <label for="model-select-owned">{{ t.registered_models }}</label>
+        <select id="model-select-owned" class="control-select">
+          <option value="">{{ t.select_model_uuid }}</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="model-id">{{ t.model_uuid }}</label>
+        <input id="model-id" name="model_id" required placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" class="control-input mono">
+      </div>
+      <div class="form-group">
+        <label for="selected-model-info">{{ t.model_contract }}</label>
+        <p id="selected-model-info" class="muted small-text">{{ t.empty_models }}</p>
+      </div>
+    </div>
+
+    <div class="grid-two">
+      <form id="predict-form" class="form-panel">
+        <h3>{{ t.single_prediction }}</h3>
+        <div id="predict-fields" class="grid-two-compact">
+          <div class="form-group">
+            <label for="surface" data-base-label="{{ t.surface }}">{{ t.surface }}</label>
+            <input id="surface" name="superficie" type="number" step="0.1" min="0.1" value="80.5" required class="control-input">
+          </div>
+          <div class="form-group">
+            <label for="age" data-base-label="{{ t.age_years }}">{{ t.age_years }}</label>
+            <input id="age" name="edad" type="number" step="1" min="0" value="10" required class="control-input">
+          </div>
+          <div class="form-group">
+            <label for="zone">{{ t.zone }}</label>
+            <select id="zone" name="zona" class="control-select">
+              <option value="centro">{{ t.zone_center }}</option>
+              <option value="norte">{{ t.zone_north }}</option>
+              <option value="sur">{{ t.zone_south }}</option>
+              <option value="este">{{ t.zone_east }}</option>
+              <option value="oeste">{{ t.zone_west }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="rooms" data-base-label="{{ t.rooms }}">{{ t.rooms }}</label>
+            <input id="rooms" name="habitaciones" type="number" step="1" min="1" value="3" required class="control-input">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">{{ t.predict }}</button>
+        <output id="predict-result" class="form-output" role="status" aria-live="polite"></output>
+      </form>
+
+      <form id="predict-csv-form" class="form-panel">
+        <h3>{{ t.prediction_csv }}</h3>
+        <p id="batch-feature-units" class="muted small-text">{{ t.features_contract }}</p>
+        <div class="form-group">
+          <label for="predict-csv-file">{{ t.batch_file }}</label>
+          <input id="predict-csv-file" name="file" type="file" accept=".csv,text/csv" required class="control-input">
+        </div>
+        <div class="grid-two-compact">
+          <div class="form-group">
+            <label for="predict-separator">{{ t.separator }}</label>
+            <select id="predict-separator" name="separator" class="control-select">
+              <option value=";" selected>{{ t.semicolon }}</option>
+              <option value=",">{{ t.comma }}</option>
+              <option value="	">{{ t.tab }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="predict-decimal">{{ t.decimal_separator }}</label>
+            <select id="predict-decimal" name="decimal" class="control-select">
+              <option value="," selected>{{ t.comma }}</option>
+              <option value=".">{{ t.decimal_separator }} (.)</option>
+            </select>
+          </div>
+        </div>
+        <div class="button-row">
+          <button type="submit" class="btn btn-primary">{{ t.batch_predict_button }}</button>
+          <button id="download-predictions-btn" type="button" class="btn btn-secondary" disabled>{{ t.download_predictions }}</button>
+        </div>
+        <output id="predict-csv-result" class="form-output" role="status" aria-live="polite"></output>
+        <div id="predict-csv-table-wrap" class="table-wrap hidden">
+          <table class="data-table">
+            <thead>
+              <tr><th>row_id</th><th class="num">{{ t.prediction }}</th><th>{{ t.units }}</th></tr>
+            </thead>
+            <tbody id="predict-csv-table-body"></tbody>
+          </table>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section id="panel-conversions"
+           class="card tab-panel hidden"
+           role="tabpanel"
+           aria-labelledby="tab-btn-conversions"
+           data-tab-panel="conversions">
+    <div class="section-header">
+      <div>
+        <h2>{{ t.conversions_title }}</h2>
+        <p class="contextual-help">{{ t.conversions_help }}</p>
+      </div>
+      <div class="sub-tabs" role="tablist" aria-label="{{ t.conversions }}">
+        <button type="button" class="conversion-tab is-active" role="tab" aria-selected="true" data-conversion-tab="units">
+          {{ t.physical_units }}
+        </button>
+        <button type="button" class="conversion-tab" role="tab" aria-selected="false" data-conversion-tab="currencies">
+          {{ t.currencies }}
+        </button>
+      </div>
+    </div>
+
+    <section class="conversion-panel" data-conversion-panel="units" aria-label="{{ t.physical_units }}">
+      <div class="conversion-form-grid">
+        <div class="form-group">
+          <label for="conversion-dimension">{{ t.category }}</label>
+          <select id="conversion-dimension" class="control-select"></select>
+        </div>
+        <div class="form-group">
+          <label for="conversion-amount">{{ t.amount }}</label>
+          <input id="conversion-amount" type="number" step="any" value="1" class="control-input">
+        </div>
+        <div class="form-group">
+          <label for="conversion-source-unit">{{ t.source_unit }}</label>
+          <select id="conversion-source-unit" class="control-select"></select>
+        </div>
+        <div class="form-group">
+          <label for="conversion-target-system">{{ t.use_system }}</label>
+          <select id="conversion-target-system" class="control-select">
+            <option value="metric">{{ t.metric }}</option>
+            <option value="imperial">{{ t.imperial }}</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="conversion-target-unit">{{ t.target_unit }}</label>
+          <select id="conversion-target-unit" class="control-select"></select>
+        </div>
+      </div>
+      <button id="unit-convert-btn" type="button" class="btn btn-primary">{{ t.convert }}</button>
+      <output id="unit-conversion-result" class="conversion-result" role="status" aria-live="polite"></output>
+    </section>
+
+    <section class="conversion-panel hidden" data-conversion-panel="currencies" aria-label="{{ t.currencies }}">
+      <div class="conversion-form-grid">
+        <div class="form-group">
+          <label for="currency-amount">{{ t.amount }}</label>
+          <input id="currency-amount" type="number" step="any" value="1" class="control-input">
+        </div>
+        <div class="form-group">
+          <label for="currency-source">{{ t.source_unit }}</label>
+          <select id="currency-source" class="control-select">
+            <option value="EUR">EUR</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="currency-target">{{ t.target_unit }}</label>
+          <select id="currency-target" class="control-select">
+            <option value="USD">USD</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="currency-manual-rate">{{ t.manual_rate }}</label>
+          <input id="currency-manual-rate" type="number" min="0" step="any" class="control-input">
+        </div>
+      </div>
+      <button id="currency-convert-btn" type="button" class="btn btn-primary">{{ t.convert }}</button>
+      <output id="currency-conversion-result" class="conversion-result" role="status" aria-live="polite"></output>
+      <p id="currency-rate-info" class="muted small-text" role="status" aria-live="polite"></p>
+    </section>
+  </section>
+
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+{
+  "house_id": {
+    "type": "integer",
+    "unit": "identifier",
+    "feature": false
+  },
+  "superficie": {
+    "type": "decimal",
+    "unit": "m2",
+    "feature": true
+  },
+  "edad": {
+    "type": "integer",
+    "unit": "years",
+    "feature": true,
+    "missing": "allowed"
+  },
+  "zona": {
+    "type": "categorical",
+    "unit": "none",
+    "feature": true
+  },
+  "habitaciones": {
+    "type": "integer",
+    "unit": "rooms",
+    "feature": true
+  },
+  "precio": {
+    "type": "decimal",
+    "unit": "EUR",
+    "target": true
+  }
+}

@@ -1,0 +1,159 @@
+{
+  "info": {
+    "name": "IA Segura",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health live",
+      "request": {"method": "GET", "url": "{{base_url}}/health/live"},
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('alive', function () { pm.expect(pm.response.json().status).to.eql('alive'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health ready",
+      "request": {"method": "GET", "url": "{{base_url}}/health/ready"}
+    },
+    {
+      "name": "Auth me",
+      "request": {
+        "method": "GET",
+        "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+        "url": "{{base_url}}/auth/me"
+      }
+    },
+    {
+      "name": "Create CSRF token",
+      "request": {"method": "GET", "url": "{{base_url}}/auth/csrf"}
+    },
+    {
+      "name": "List algorithms",
+      "request": {"method": "GET", "url": "{{base_url}}/api/algorithms"}
+    },
+    {
+      "name": "Import dataset CSV",
+      "request": {
+        "method": "POST",
+        "header": [
+          {"key": "Authorization", "value": "Bearer {{access_token}}"}
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {"key": "file", "type": "file", "src": "data/viviendas.csv"},
+            {"key": "dictionary_file", "type": "file", "src": "data/diccionario.json"}
+          ]
+        },
+        "url": "{{base_url}}/api/datasets?target_column=precio&separator=%3B&decimal=%2C"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('dataset created', function () { pm.response.to.have.status(200); });",
+              "pm.test('has uuid and sha256', function () { var j = pm.response.json(); pm.expect(j.id).to.be.a('string'); pm.expect(j.sha256).to.have.lengthOf(64); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get dataset",
+      "request": {
+        "method": "GET",
+        "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+        "url": "{{base_url}}/api/datasets/{{dataset_id}}"
+      }
+    },
+    {
+      "name": "Create training experiment",
+      "request": {
+        "method": "POST",
+        "header": [
+          {"key": "Authorization", "value": "Bearer {{access_token}}"},
+          {"key": "Content-Type", "value": "application/json"},
+          {"key": "Idempotency-Key", "value": "postman-exp-1"}
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"dataset_id\": \"{{dataset_id}}\",\n  \"algorithm\": \"ridge\",\n  \"parameters\": {\"alpha\": 1.0}\n}"
+        },
+        "url": "{{base_url}}/api/experiments"
+      }
+    },
+    {
+      "name": "Job status",
+      "request": {
+        "method": "GET",
+        "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+        "url": "{{base_url}}/api/jobs/{{job_id}}"
+      }
+    },
+    {
+      "name": "Cancel job",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+        "url": "{{base_url}}/api/jobs/{{job_id}}/cancel"
+      }
+    },
+    {
+      "name": "List models",
+      "request": {
+        "method": "GET",
+        "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+        "url": "{{base_url}}/api/models"
+      }
+    },
+    {
+      "name": "Predict JSON",
+      "request": {
+        "method": "POST",
+        "header": [
+          {"key": "Authorization", "value": "Bearer {{access_token}}"},
+          {"key": "Content-Type", "value": "application/json"}
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"rows\": [\n    {\"row_id\": \"A\", \"features\": {\"superficie\": 80.5, \"edad\": 10, \"zona\": \"centro\", \"habitaciones\": 3}}\n  ]\n}"
+        },
+        "url": "{{base_url}}/api/models/{{model_id}}/predict"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('contract status', function () { pm.response.to.have.status(200); });",
+              "pm.test('prediction shape', function () { pm.expect(pm.response.json().predictions.length).eql(1); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Predict CSV batch",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {"key": "file", "type": "file", "src": "data/predict_batch.csv"}
+          ]
+        },
+        "url": "{{base_url}}/api/models/{{model_id}}/predict-csv?separator=%3B&decimal=%2C"
+      }
+    }
+  ]
+}

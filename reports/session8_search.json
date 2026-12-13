@@ -1,0 +1,36 @@
+{
+  "candidates": 6,
+  "folds": 5,
+  "random_seed": 42,
+  "test_rows_reserved": 400,
+  "test_accessed": false,
+  "candidate_metrics": {
+    "0": {
+      "alpha": 0.31489116479568624,
+      "mae_negative_scorer": -14603.13381110508
+    },
+    "1": {
+      "alpha": 63.512210106407046,
+      "mae_negative_scorer": -15165.315362387122
+    },
+    "2": {
+      "alpha": 8.471801418819979,
+      "mae_negative_scorer": -14630.210708220537
+    },
+    "3": {
+      "alpha": 2.481040974867813,
+      "mae_negative_scorer": -14607.542686742792
+    },
+    "4": {
+      "alpha": 0.04207988669606638,
+      "mae_negative_scorer": -14602.65929094422
+    },
+    "5": {
+      "alpha": 0.042070539502879395,
+      "mae_negative_scorer": -14602.65927480231
+    }
+  },
+  "best_alpha": 0.042070539502879395,
+  "best_mae": 14602.65927480231,
+  "direction": "menor MAE"
+}

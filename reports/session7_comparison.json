@@ -1,0 +1,53 @@
+{
+  "knn": {
+    "name": "KNeighborsRegressor",
+    "parameters": {
+      "n_neighbors": 5,
+      "weights": "distance"
+    },
+    "mae": 17161.276208413816,
+    "mse": 467330124.37057513,
+    "rmse": 21617.819602600423,
+    "r2": 0.8860863556764117,
+    "bias": -82.87347322936068,
+    "pearson": 0.9413599994799591,
+    "warnings": []
+  },
+  "svr": {
+    "name": "SVR",
+    "parameters": {
+      "kernel": "rbf",
+      "C": 100.0,
+      "epsilon": 0.1,
+      "gamma": "scale"
+    },
+    "mae": 16641.837563452238,
+    "mse": 436430885.11376387,
+    "rmse": 20890.928297080623,
+    "r2": 0.8936181726233945,
+    "bias": -142.95026508101438,
+    "pearson": 0.9457470435821452,
+    "warnings": []
+  },
+  "mlp": {
+    "name": "MLPRegressor",
+    "parameters": {
+      "hidden_layer_sizes": [
+        64,
+        32
+      ],
+      "activation": "relu",
+      "solver": "adam",
+      "max_iter": 500,
+      "early_stopping": true,
+      "random_state": 42
+    },
+    "mae": 15143.34721241892,
+    "mse": 355198911.1452812,
+    "rmse": 18846.72149593348,
+    "r2": 0.9134188011465647,
+    "bias": -146.97220820393267,
+    "pearson": 0.9557364298645968,
+    "warnings": []
+  }
+}

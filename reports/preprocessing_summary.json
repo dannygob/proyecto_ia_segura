@@ -1,0 +1,20 @@
+{
+  "development_rows": 1600,
+  "test_rows": 400,
+  "fold_count": 5,
+  "numeric_columns": [
+    "superficie",
+    "edad",
+    "habitaciones"
+  ],
+  "categorical_columns": [
+    "zona"
+  ],
+  "excluded_columns": [
+    "house_id"
+  ],
+  "transformed_shape": [
+    400,
+    8
+  ]
+}

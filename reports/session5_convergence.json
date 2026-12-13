@@ -1,0 +1,22 @@
+{
+  "dummy": {
+    "warnings": [],
+    "converged": true
+  },
+  "linear": {
+    "warnings": [],
+    "converged": true
+  },
+  "ridge": {
+    "warnings": [],
+    "converged": true
+  },
+  "lasso": {
+    "warnings": [],
+    "converged": true
+  },
+  "elasticnet": {
+    "warnings": [],
+    "converged": true
+  }
+}

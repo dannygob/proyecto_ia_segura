@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="{{ locale }}" dir="{{ direction }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ t.title }}</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">{{ t.skip_to_content }}</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <a href="/ui/" class="brand-title">{{ t.title }}</a>
+        <p class="brand-subtitle">{{ t.subtitle }}</p>
+      </div>
+
+      <div class="header-actions">
+        <button id="toggle-help-btn" type="button" class="btn btn-secondary btn-sm" aria-expanded="true">
+          {{ t.toggle_help }}
+        </button>
+
+        <div class="display-preferences" aria-label="{{ t.display_preferences }}">
+          <label for="theme-mode" class="sr-only">{{ t.theme }}</label>
+          <select id="theme-mode" class="control-select control-select-sm" aria-label="{{ t.theme }}">
+            <option value="system">{{ t.theme_system }}</option>
+            <option value="light">{{ t.theme_light }}</option>
+            <option value="dark">{{ t.theme_dark }}</option>
+          </select>
+          <label for="color-mode" class="sr-only">{{ t.color_mode }}</label>
+          <select id="color-mode" class="control-select control-select-sm" aria-label="{{ t.color_mode }}">
+            <option value="standard">{{ t.color_mode_default }}</option>
+            <option value="safe">{{ t.color_mode_accessible }}</option>
+          </select>
+        </div>
+
+        <form method="post" action="/ui/locale" class="locale-form">
+          <label for="locale" class="sr-only">{{ t.language }}</label>
+          <select id="locale" name="locale" class="control-select control-select-sm">
+            <option value="es" {% if locale == "es" %}selected{% endif %}>Español</option>
+            <option value="en" {% if locale == "en" %}selected{% endif %}>English</option>
+            <option value="ar" {% if locale == "ar" %}selected{% endif %}>العربية</option>
+            <option value="ja" {% if locale == "ja" %}selected{% endif %}>日本語</option>
+          </select>
+          <button type="submit" class="btn btn-secondary btn-sm">{{ t.apply }}</button>
+        </form>
+
+        <div class="auth-actions">
+          <a id="login-link" href="/auth/login" class="btn btn-primary btn-sm">{{ t.login }}</a>
+          <button id="logout-btn" type="button" class="btn btn-danger btn-sm hidden">{{ t.logout }}</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>{{ t.footer_demo }}</span>
+      <span>{{ t.footer_pattern }}</span>
+    </div>
+  </footer>
+
+  <script src="/static/app.js" defer></script>
+  <script src="/static/conversions.js" defer></script>
+</body>
+</html>

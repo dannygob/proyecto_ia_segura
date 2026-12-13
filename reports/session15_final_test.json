@@ -1,0 +1,27 @@
+{
+  "model": "MLPRegressor",
+  "selection": "elegido antes de abrir el test por validacion cruzada",
+  "development_rows": 1600,
+  "test_rows": 400,
+  "test_access_count": 1,
+  "seed": 42,
+  "metrics": {
+    "mae": 16212.731686873727,
+    "mse": 404172848.7520611,
+    "rmse": 20104.050555847225,
+    "r2": 0.9078134026789408,
+    "bias": 531.2012988559507,
+    "pearson": 0.9528325098111389,
+    "warnings": []
+  },
+  "residual_summary": {
+    "mean": -531.2012988559507,
+    "min": -52694.35665237362,
+    "max": 58156.48648813524
+  },
+  "limitations": [
+    "Datos sintéticos; no valida mercado inmobiliario real.",
+    "No demuestra causalidad.",
+    "El test no se vuelve a consultar para cambiar el modelo."
+  ]
+}

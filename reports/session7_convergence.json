@@ -1,0 +1,14 @@
+{
+  "knn": {
+    "warnings": [],
+    "converged": true
+  },
+  "svr": {
+    "warnings": [],
+    "converged": true
+  },
+  "mlp": {
+    "warnings": [],
+    "converged": true
+  }
+}
